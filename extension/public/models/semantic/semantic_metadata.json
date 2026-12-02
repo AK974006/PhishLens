@@ -1,0 +1,9 @@
+{
+  "accuracy_q8": 1.0,
+  "f1_q8": 1.0,
+  "roc_auc_q8": 1.0,
+  "pt_vs_q8_mean_abs_prob_diff": 4.0209088183473796e-05,
+  "model_size_kb": 536.59,
+  "avg_latency_ms_cpu": 4.1,
+  "max_length": 128
+}

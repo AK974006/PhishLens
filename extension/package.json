@@ -1,0 +1,32 @@
+{
+  "name": "phishlens-extension",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-Augmented Browser Anti-Phishing Chrome MV3 Extension with Two-Stage ONNX Inference",
+  "type": "module",
+  "scripts": {
+    "copy:ort": "node scripts/copy-ort-wasm.mjs",
+    "predev": "npm run copy:ort",
+    "dev": "vite",
+    "prebuild": "npm run copy:ort",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run tests/unit",
+    "test:e2e": "playwright test",
+    "launch": "node scripts/launch-browser.mjs",
+    "package:zip": "powershell -NoProfile -Command \"Compress-Archive -Path dist\\* -DestinationPath ..\\phishlens-v1.0.0.zip -Force\""
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0"
+  },
+  "devDependencies": {
+    "@crxjs/vite-plugin": "^3.0.0",
+    "@playwright/test": "^1.65.2",
+    "@types/chrome": "^0.1.32",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.3",
+    "vite": "^8.4.1",
+    "vitest": "^4.0.0"
+  }
+}

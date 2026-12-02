@@ -1,0 +1,29 @@
+# Dependencies & build artifacts
+node_modules/
+extension/dist/
+extension/playwright-report/
+extension/test-results/
+extension/.vite/
+extension/.phishlens-live-profile/
+extension/.pw-diag-*/
+extension/.pw-profile-*/
+extension/public/ort-wasm/
+*.zip
+
+# Python
+ml_pipeline/.venv/
+ml_pipeline/__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Crawler raw data & intermediate checkpoints
+ml_pipeline/data/raw/
+ml_pipeline/checkpoints/
+
+# Environment & IDE
+.env
+.env.local
+.DS_Store
+Thumbs.db

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PhishLens</title>
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="header">
+        <div class="brand">
+          <div class="logo">PL</div>
+          <div>
+            <h1>PhishLens</h1>
+            <p class="subtitle">On-Device Two-Stage ONNX Shield</p>
+          </div>
+        </div>
+        <span id="status-pill" class="pill neutral">Ready</span>
+      </header>
+
+      <section class="card">
+        <form id="url-scan-form" class="url-scan-form">
+          <input
+            id="url-scan-input"
+            type="text"
+            placeholder="Paste any URL to check (e.g. http://paypal-verify...)"
+            aria-label="URL to scan"
+          />
+          <button id="url-scan-btn" class="btn primary scan-btn" type="submit">Scan</button>
+        </form>
+      </section>
+
+      <section class="card" id="assessment-card">
+        <div id="alert-box" class="alert-box hidden" role="alert"></div>
+        <div class="card-row">
+          <span class="label">Active Host</span>
+          <span id="host-value" class="value mono">—</span>
+        </div>
+        <div class="card-row">
+          <span class="label">Risk Score</span>
+          <span id="score-value" class="value">—</span>
+        </div>
+        <div class="card-row">
+          <span class="label">Inference Latency</span>
+          <span id="latency-value" class="value mono">—</span>
+        </div>
+        <div class="card-row">
+          <span class="label">Stage Breakdown</span>
+          <span id="stages-value" class="value mono">—</span>
+        </div>
+
+        <div id="reasons-box" class="reasons-box hidden">
+          <h3>Detected Signals</h3>
+          <ul id="reasons-list"></ul>
+        </div>
+
+        <div class="actions">
+          <button id="trust-toggle-btn" class="btn secondary" type="button" disabled>
+            Trust this site
+          </button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="allowlist-header">
+          <h2>Local Allowlist</h2>
+          <span id="allowlist-count" class="count-badge">0</span>
+        </div>
+        <ul id="allowlist-items" class="allowlist-items"></ul>
+      </section>
+    </main>
+    <script type="module" src="./popup.ts"></script>
+  </body>
+</html>
