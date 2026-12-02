@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import http from 'node:http';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +8,12 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const extRoot = resolve(__dirname, '..');
 const distPath = join(extRoot, 'dist');
 const profileDir = join(extRoot, '.phishlens-live-profile');
+const verifyOnly = process.argv.includes('--verify-only');
+
+if (!existsSync(join(distPath, 'manifest.json'))) {
+  console.error('[ERROR] Built extension not found at:', distPath);
+  process.exit(1);
+}
 
 const testServer = http.createServer((req, res) => {
   const path = req.url ?? '/';
@@ -75,8 +81,8 @@ const testServer = http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
   res.end(`<!doctype html><html><head><title>PhishLens Live URL Test Index</title></head>
     <body style="font-family:sans-serif;padding:24px;background:#ffffff;color:#0f172a">
-      <h1>PhishLens Live HTTP Test Links</h1>
-      <p>Click any link below to test real-time URL + DOM + behavioral detection in a normal browser tab:</p>
+      <h1>PhishLens Active in Browser</h1>
+      <p>PhishLens extension is loaded. Click any link below or browse normally:</p>
       <ul>
         <li><a href="/safe">Safe Page (/safe)</a></li>
         <li><a href="/suspicious">Suspicious Page (/suspicious)</a></li>
@@ -92,17 +98,15 @@ const port = typeof addr === 'object' && addr ? addr.port : 0;
 const testBaseUrl = `http://127.0.0.1:${port}`;
 
 mkdirSync(profileDir, { recursive: true });
-console.log('[PhishLens] Live test URLs available at:', testBaseUrl);
-console.log('[PhishLens] Launching Chromium with unpacked extension:', distPath);
 
 const context = await chromium.launchPersistentContext(profileDir, {
   channel: 'chromium',
-  headless: false,
-  viewport: null,
+  headless: verifyOnly,
+  viewport: verifyOnly ? { width: 1280, height: 800 } : null,
   args: [
     `--disable-extensions-except=${distPath}`,
     `--load-extension=${distPath}`,
-    '--start-maximized',
+    ...(verifyOnly ? [] : ['--start-maximized']),
   ],
 });
 
@@ -115,12 +119,24 @@ const extensionId = new URL(serviceWorker.url()).host;
 const page = context.pages()[0] ?? (await context.newPage());
 await page.goto(testBaseUrl, { waitUntil: 'domcontentloaded' });
 
-console.log(`[PhishLens] Extension loaded (ID: ${extensionId}).`);
-console.log('[PhishLens] Close the browser window to exit.');
+console.log('');
+console.log('============================================================');
+console.log(' [SUCCESS] Extension added successfully!');
+console.log(' Extension    : PhishLens - AI Anti-Phishing Shield');
+console.log(` Extension ID : ${extensionId}`);
+console.log(` Loaded Path  : ${distPath}`);
+console.log(` Test Index   : ${testBaseUrl}`);
+console.log('============================================================');
 
-await new Promise((resolveExit) => {
-  context.on('close', resolveExit);
-});
-
-testServer.close();
-rmSync(profileDir, { recursive: true, force: true });
+if (verifyOnly) {
+  await context.close();
+  testServer.close();
+  rmSync(profileDir, { recursive: true, force: true });
+} else {
+  console.log('[PhishLens] Browser is open. Close the browser window to finish.');
+  await new Promise((resolveExit) => {
+    context.on('close', resolveExit);
+  });
+  testServer.close();
+  rmSync(profileDir, { recursive: true, force: true });
+}
